@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pozvánka</title>
+<style>
+  :root {
+    --bg1: #2a4a2c;
+    --bg2: #122416;
+    --accent: #f2d36b; --text: #fbf8ec; --muted: #c4d3c0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg1), var(--bg2) 70%) fixed;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 560px;
+    border: 1px solid rgba(242,211,107,.45);
+    outline: 1px solid rgba(242,211,107,.2); outline-offset: 8px;
+    padding: 48px 36px; text-align: center;
+    background: rgba(18,36,22,.55);
+    backdrop-filter: blur(2px);
+  }
+  .eyebrow { letter-spacing: .3em; text-transform: uppercase; font-size: 12px; color: var(--accent); }
+  .emoji { font-size: 44px; margin: 14px 0 4px; }
+  h1 { font-size: clamp(32px, 8vw, 46px); font-weight: normal; margin: 8px 0 6px; line-height: 1.1; }
+  .tagline { color: var(--muted); font-style: italic; margin: 0 0 28px; }
+  .rule { height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 26px 0; border: 0; }
+  dl { margin: 0; display: grid; gap: 18px; }
+  dt { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  dd { margin: 0; font-size: 20px; }
+  dd small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .note { color: var(--muted); margin: 0; font-size: 15px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; }
+  .btn {
+    display: inline-block; padding: 11px 20px; font: inherit; font-size: 14px;
+    color: var(--text); text-decoration: none; cursor: pointer;
+    border: 1px solid var(--accent); background: transparent; border-radius: 2px;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--accent); color: #122416; outline: none; }
+  .btn.primary { background: var(--accent); color: #122416; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  [hidden] { display: none !important; }
+  @media print { .actions { display: none; } body { background: #fff; color: #000; } .card { background: none; } }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="eyebrow" id="eyebrow"></div>
+  <div class="emoji" id="emoji" aria-hidden="true"></div>
+  <h1 id="title"></h1>
+  <p class="tagline" id="tagline"></p>
+  <hr class="rule">
+  <dl>
+    <div><dt>Kdy</dt><dd id="when"></dd></div>
+    <div><dt>Kde</dt><dd id="where"></dd></div>
+    <div id="dressRow"><dt>Dress code</dt><dd id="dress"></dd></div>
+  </dl>
+  <div id="noteWrap" hidden><hr class="rule"><p class="note" id="note"></p></div>
+  <div class="actions">
+    <a class="btn primary" id="rsvp" hidden></a>
+    <a class="btn" id="map" target="_blank" rel="noopener">Zobrazit na mapě</a>
+    <button class="btn" id="ics" type="button">Přidat do kalendáře</button>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   NASTAVENÍ AKCE – jediné místo, které se mění pro další akci.
+   Soubor pak ulož pod názvem akce (např. letni-grilovacka.html).
+   Prázdné pole ("") se na stránce nezobrazí.
+   ============================================================ */
+const EVENT = {
+  eyebrow:  "Srdečně vás zveme na",
+  emoji:    "🐣",
+  title:    "Velikonoční večírek",
+  tagline:  "",
+  date:     "2027-03-30",        // RRRR-MM-DD
+  time:     "16:00",             // HH:MM začátek
+  endTime:  "",                  // HH:MM konec (volitelné)
+  venue:    "U dvou kohoutů",
+  address:  "",                  // např. "Ulice 1, Praha 8" (volitelné; zpřesní odkaz na mapu)
+  dressCode:"",
+  note:     "",                  // doplňující text (volitelné)
+  rsvp:     { label: "", url: "" }  // např. { label: "Potvrdit účast", url: "mailto:jmeno@firma.cz" }
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { $(id).textContent = v; };
+
+const [Y, M, D] = EVENT.date.split("-").map(Number);
+const [h, m] = EVENT.time.split(":").map(Number);
+const dateObj = new Date(Y, M - 1, D, h, m);
+const dateStr = new Intl.DateTimeFormat("cs-CZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(dateObj);
+
+document.title = "Pozvánka – " + EVENT.title;
+setText("eyebrow", EVENT.eyebrow);
+setText("emoji", EVENT.emoji);
+setText("title", EVENT.title);
+setText("tagline", EVENT.tagline);
+$("tagline").hidden = !EVENT.tagline;
+
+const whenEl = $("when");
+whenEl.textContent = dateStr;
+const small = document.createElement("small");
+small.textContent = "od " + EVENT.time + (EVENT.endTime ? " do " + EVENT.endTime : "") + " hodin";
+whenEl.appendChild(small);
+
+const whereEl = $("where");
+whereEl.textContent = EVENT.venue;
+if (EVENT.address) {
+  const s = document.createElement("small");
+  s.textContent = EVENT.address;
+  whereEl.appendChild(s);
+}
+$("dressRow").hidden = !EVENT.dressCode;
+setText("dress", EVENT.dressCode);
+$("noteWrap").hidden = !EVENT.note;
+setText("note", EVENT.note);
+
+$("map").href = "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent([EVENT.venue, EVENT.address].filter(Boolean).join(", "));
+
+if (EVENT.rsvp && EVENT.rsvp.url) {
+  const r = $("rsvp");
+  r.href = EVENT.rsvp.url;
+  r.textContent = EVENT.rsvp.label || "Potvrdit účast";
+  r.hidden = false;
+}
+
+/* Kalendář (.ics, lokální čas bez časové zóny) */
+$("ics").addEventListener("click", () => {
+  const p = n => String(n).padStart(2, "0");
+  const stamp = (t) => `${Y}${p(M)}${p(D)}T${t.replace(":", "")}00`;
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pozvanka//CS", "BEGIN:VEVENT",
+    "UID:" + EVENT.date + "-" + EVENT.title.replace(/\W+/g, "-") + "@pozvanka",
+    "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
+    "DTSTART:" + stamp(EVENT.time),
+    "DTEND:" + stamp(EVENT.endTime || p((h + 4) % 24) + ":" + p(m)),
+    "SUMMARY:" + EVENT.title,
+    "LOCATION:" + [EVENT.venue, EVENT.address].filter(Boolean).join(", "),
+    "DESCRIPTION:" + (EVENT.dressCode ? "Dress code: " + EVENT.dressCode : ""),
+    "END:VEVENT", "END:VCALENDAR"
+  ];
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = EVENT.date + "-" + EVENT.title.replace(/\W+/g, "-").toLowerCase() + ".ics";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+</script>
+</body>
+</html>
