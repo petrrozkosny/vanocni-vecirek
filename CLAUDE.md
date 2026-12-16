@@ -1,6 +1,6 @@
 # Pozvánky na akce (HTML šablona)
 
-Jednosouborová HTML pozvánka na firemní/soukromé akce. Aktuální akce: vánoční večírek 21. 12. 2026, Karlínská holka, 19:00, dress code casual.
+Jednosouborová HTML pozvánka na firemní/soukromé akce. Aktuální akce: vánoční večírek 21. 12. 2026, U dvou kohoutů, 19:00, dress code casual.
 
 ## Pravidla
 - Výstupní soubor se VŽDY jmenuje po akci, bez diakritiky, malými písmeny, spojovníky: `vanocni-vecirek.html`, `letni-grilovacka.html` atd.
@@ -21,6 +21,6 @@ Jednosouborová HTML pozvánka na firemní/soukromé akce. Aktuální akce: ván
 4. Otevři v prohlížeči a ověř datum/den v týdnu, odkaz na mapu a stažení .ics.
 
 ## Otevřené věci (vánoční večírek)
-- Chybí adresa Karlínské holky (mapa hledá jen podle názvu).
+- Chybí adresa podniku U dvou kohoutů (mapa hledá jen podle názvu).
 - Chybí RSVP kontakt (tlačítko skryté).
 - Chybí konec akce (v kalendáři se používá +4 h).
